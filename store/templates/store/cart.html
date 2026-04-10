@@ -42,7 +42,7 @@
                     <textarea name="address" rows="4" required></textarea>
                     <button type="submit" class="button">Thanh toán</button>
                 </form>
-                <p class="note">Thanh toán  đơn hàng sẽ đến với với thời gian sớm nhất.</p>
+                <p class="note">Thanh toán fake: đơn hàng sẽ được lưu vào cơ sở dữ liệu nhưng không có cổng thanh toán thật.</p>
             </div>
         </section>
     </main>
@@ -83,11 +83,19 @@
                 const product = document.createElement('div');
                 product.className = 'cart-item';
                 product.innerHTML = `
-                    <div>
+                    <div style="flex: 1;">
                         <strong>${item.name}</strong><br>
-                        ${item.quantity} x ${formatMoney(item.price)} đ = ${formatMoney(itemTotal)} đ
+                        ${formatMoney(item.price)} đ
                     </div>
-                    <button class="remove-button" type="button" onclick="removeFromCart(${index})">Xóa</button>
+                    <div class="quantity-controls">
+                        <button class="qty-btn" type="button" onclick="decreaseQuantity(${index})">−</button>
+                        <span class="qty-display">${item.quantity}</span>
+                        <button class="qty-btn" type="button" onclick="increaseQuantity(${index})">+</button>
+                    </div>
+                    <div style="text-align: right; min-width: 100px;">
+                        <strong>${formatMoney(itemTotal)} đ</strong><br>
+                        <button class="remove-button" type="button" onclick="removeFromCart(${index})">Xóa</button>
+                    </div>
                 `;
                 list.appendChild(product);
             });
@@ -100,6 +108,22 @@
             const cart = getCart();
             cart.splice(index, 1);
             saveCart(cart);
+        }
+
+        function increaseQuantity(index) {
+            const cart = getCart();
+            if (cart[index]) {
+                cart[index].quantity += 1;
+                saveCart(cart);
+            }
+        }
+
+        function decreaseQuantity(index) {
+            const cart = getCart();
+            if (cart[index] && cart[index].quantity > 1) {
+                cart[index].quantity -= 1;
+                saveCart(cart);
+            }
         }
 
         document.getElementById('checkoutForm').addEventListener('submit', function (event) {

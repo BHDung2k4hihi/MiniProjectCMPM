@@ -22,6 +22,16 @@
         </div>
     </header>
 
+    <div class="search-container">
+        <form method="get" class="search-form">
+            <input type="text" name="search" placeholder="Tìm kiếm sản phẩm..." value="{{ search_query }}" class="search-input">
+            <button type="submit" class="search-button">Tìm kiếm</button>
+            {% if search_query %}
+                <a href="{% url 'product_list' %}" class="clear-search">Xóa tìm kiếm</a>
+            {% endif %}
+        </form>
+    </div>
+
     <main>
         <section class="product-grid">
             {% for product in products %}
