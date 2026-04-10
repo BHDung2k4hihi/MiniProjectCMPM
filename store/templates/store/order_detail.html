@@ -1,0 +1,45 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết đơn hàng</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css" integrity="sha512-NhSCV6+Q3Cp0n6P1b737qG3s5FW2iPt0nYq4I5S7o8Y5e+0Rdivo6+G7Y3QF03dZl7jZZuF0xk+DHblB1PqN4g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{% static 'store/styles.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div>
+            <h1>Chi tiết đơn hàng</h1>
+            <p>Thông tin và sản phẩm trong đơn hàng.</p>
+        </div>
+        <div>
+            <a class="cart-link" href="{% url 'order_history' %}">Quay lại lịch sử</a>
+            <a class="logout-link" href="{% url 'logout' %}">Đăng xuất</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="order-success">
+            <div class="success-box">
+                <h2>Đơn #{{ order.id }}</h2>
+                <p><strong>Ngày:</strong> {{ order.created_at|date:'d/m/Y H:i' }}</p>
+                <p><strong>Họ tên:</strong> {{ order.customer_name }}</p>
+                <p><strong>SĐT:</strong> {{ order.phone }}</p>
+                <p><strong>Địa chỉ:</strong> {{ order.address }}</p>
+                <p><strong>Tổng tiền:</strong> {{ order.total_price|intcomma }} đ</p>
+
+                <h3>Sản phẩm</h3>
+                <ul class="order-items">
+                    {% for item in items %}
+                    <li>
+                        <strong>{{ item.product_name }}</strong> — {{ item.quantity }} x {{ item.unit_price|intcomma }} đ = {{ item.total_price|intcomma }} đ
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css" integrity="sha512-NhSCV6+Q3Cp0n6P1b737qG3s5FW2iPt0nYq4I5S7o8Y5e+0Rdivo6+G7Y3QF03dZl7jZZuF0xk+DHblB1PqN4g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{% static 'store/styles.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div>
+            <h1>Giỏ hàng</h1>
+            <p>Kiểm tra sản phẩm đã chọn và điền thông tin đặt hàng.</p>
+        </div>
+        <div>
+            <a class="cart-link" href="{% url 'product_list' %}">Tiếp tục mua sắm</a>
+            <a class="cart-link" href="{% url 'order_history' %}">Lịch sử đơn hàng</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="cart-section">
+            <div class="cart-panel">
+                <h2>Sản phẩm trong giỏ</h2>
+                <div id="cartItems"></div>
+                <div class="cart-summary">
+                    <strong>Tổng tiền:</strong> <span id="cartTotal">0</span> đ
+                </div>
+            </div>
+            <div class="checkout-panel">
+                <h2>Đặt hàng</h2>
+                <form id="checkoutForm" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" id="cart_data" name="cart_data">
+                    <label>Họ và tên</label>
+                    <input type="text" name="customer_name" required>
+                    <label>Số điện thoại</label>
+                    <input type="text" name="phone" required>
+                    <label>Địa chỉ</label>
+                    <textarea name="address" rows="4" required></textarea>
+                    <button type="submit" class="button">Thanh toán</button>
+                </form>
+                <p class="note">Thanh toán  đơn hàng sẽ đến với với thời gian sớm nhất.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function getCart() {
+            return JSON.parse(localStorage.getItem('cart_items') || '[]');
+        }
+
+        function saveCart(cart) {
+            localStorage.setItem('cart_items', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function formatMoney(amount) {
+            return amount.toLocaleString('vi-VN');
+        }
+
+        function renderCart() {
+            const cart = getCart();
+            const container = document.getElementById('cartItems');
+            container.innerHTML = '';
+
+            if (!cart.length) {
+                container.innerHTML = '<p>Giỏ hàng trống. Vui lòng thêm sản phẩm từ trang sản phẩm.</p>';
+                document.getElementById('cartTotal').textContent = '0';
+                return;
+            }
+
+            const list = document.createElement('div');
+            list.className = 'cart-list';
+
+            let total = 0;
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+
+                const product = document.createElement('div');
+                product.className = 'cart-item';
+                product.innerHTML = `
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        ${item.quantity} x ${formatMoney(item.price)} đ = ${formatMoney(itemTotal)} đ
+                    </div>
+                    <button class="remove-button" type="button" onclick="removeFromCart(${index})">Xóa</button>
+                `;
+                list.appendChild(product);
+            });
+
+            container.appendChild(list);
+            document.getElementById('cartTotal').textContent = formatMoney(total);
+        }
+
+        function removeFromCart(index) {
+            const cart = getCart();
+            cart.splice(index, 1);
+            saveCart(cart);
+        }
+
+        document.getElementById('checkoutForm').addEventListener('submit', function (event) {
+            const cart = getCart();
+            if (!cart.length) {
+                event.preventDefault();
+                alert('Giỏ hàng trống. Vui lòng thêm sản phẩm trước khi đặt hàng.');
+                return;
+            }
+            document.getElementById('cart_data').value = JSON.stringify(cart);
+        });
+
+        renderCart();
+    </script>
+</body>
+</html>

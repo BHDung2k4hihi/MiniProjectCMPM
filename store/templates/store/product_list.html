@@ -1,0 +1,93 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web bán hàng</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css" integrity="sha512-NhSCV6+Q3Cp0n6P1b737qG3s5FW2iPt0nYq4I5S7o8Y5e+0Rdivo6+G7Y3QF03dZl7jZZuF0xk+DHblB1PqN4g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{% static 'store/styles.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div>
+            <h1>Web bán hàng</h1>
+            <p>Chọn sản phẩm rồi thêm vào giỏ hàng.</p>
+            <div id="message" class="message"></div>
+        </div>
+        <div>
+            <a class="cart-link" href="{% url 'cart' %}">Giỏ hàng (<span id="cartCount">0</span>)</a>
+            <a class="cart-link" href="{% url 'order_history' %}">Lịch sử đơn hàng</a>
+            <a class="logout-link" href="{% url 'logout' %}">Đăng xuất</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="product-grid">
+            {% for product in products %}
+            <article class="card">
+                <img src="{{ product.image_url }}" alt="{{ product.name }}">
+                <div class="card-body">
+                    <h2>{{ product.name }}</h2>
+                    <p class="price">{{ product.price|intcomma }} đ</p>
+                    <button class="button" data-index="{{ forloop.counter0 }}">Thêm vào giỏ</button>
+                </div>
+            </article>
+            {% endfor %}
+        </section>
+    </main>
+
+    <script>
+        const productList = [
+            {% for product in products %}
+            {
+                id: {{ product.id }},
+                name: "{{ product.name|escapejs }}",
+                price: {{ product.price }},
+                image_url: "{{ product.image_url|escapejs }}",
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        function getCart() {
+            return JSON.parse(localStorage.getItem('cart_items') || '[]');
+        }
+
+        function saveCart(cart) {
+            localStorage.setItem('cart_items', JSON.stringify(cart));
+            renderCartCount();
+        }
+
+        function renderCartCount() {
+            const cart = getCart();
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+
+        function addToCart(index) {
+            const item = productList[index];
+            const cart = getCart();
+            const existing = cart.find((entry) => entry.id === item.id);
+
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ ...item, quantity: 1 });
+            }
+
+            saveCart(cart);
+            document.getElementById('message').textContent = `Đã thêm ${item.name} vào giỏ hàng`;
+            setTimeout(() => document.getElementById('message').textContent = '', 3000);
+        }
+
+        document.querySelectorAll('.button[data-index]').forEach(button => {
+            button.addEventListener('click', () => {
+                const index = parseInt(button.getAttribute('data-index'));
+                addToCart(index);
+            });
+        });
+
+        renderCartCount();
+    </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt hàng thành công</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css" integrity="sha512-NhSCV6+Q3Cp0n6P1b737qG3s5FW2iPt0nYq4I5S7o8Y5e+0Rdivo6+G7Y3QF03dZl7jZZuF0xk+DHblB1PqN4g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{% static 'store/styles.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div>
+            <h1>Đặt hàng thành công</h1>
+            <p>Đơn hàng của bạn đã được ghi nhận trong cơ sở dữ liệu.</p>
+        </div>
+        <a class="cart-link" href="{% url 'product_list' %}">Quay lại mua sắm</a>
+    </header>
+
+    <main>
+        <section class="order-success">
+            <div class="success-box">
+                <h2>Thông tin đơn hàng</h2>
+                <p><strong>Họ tên:</strong> {{ order.customer_name }}</p>
+                <p><strong>SĐT:</strong> {{ order.phone }}</p>
+                <p><strong>Địa chỉ:</strong> {{ order.address }}</p>
+                <p><strong>Tổng tiền:</strong> {{ order.total_price|intcomma }} đ</p>
+                <h3>Sản phẩm đã mua</h3>
+                <ul>
+                    {% for item in items %}
+                    <li>{{ item.quantity }} x {{ item.product_name }} — {{ item.total_price|intcomma }} đ</li>
+                    {% endfor %}
+                </ul>
+                <p class="note">Giỏ hàng đã được xóa khỏi bộ nhớ localStorage.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        localStorage.removeItem('cart_items');
+    </script>
+</body>
+</html>
