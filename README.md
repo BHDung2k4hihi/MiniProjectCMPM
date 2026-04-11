@@ -6,6 +6,7 @@ Web có các tính năng như :
 - Thêm vào giỏ hàng
 - Xem lịch sử mua hàng
 - thanh toán
+  
 User stoy :
 - Là 1 Khách Hàng tôi muốn có tính năng thêm sản phẩm vào giỏ hàng để có thể tìm lại hàng mình muốn mua 1 cách dễ hơn
 - Là 1 khách hàng tôi muốn có tính năng xem lịch sử đơn hàng mình đã mua để sau này tôi có thể mua lại dễ hơn
