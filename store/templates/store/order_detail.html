@@ -16,7 +16,10 @@
         </div>
         <div>
             <a class="cart-link" href="{% url 'order_history' %}">Quay lại lịch sử</a>
-            <a class="logout-link" href="{% url 'logout' %}">Đăng xuất</a>
+            <form method="post" action="{% url 'logout' %}" style="display:inline; margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">Đăng xuất</button>
+            </form>
         </div>
     </header>
 

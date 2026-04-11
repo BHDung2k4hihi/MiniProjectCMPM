@@ -49,6 +49,11 @@ body {
   border-radius: 8px;
   margin-left: 10px;
   transition: background 0.3s;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .logout-link:hover {
@@ -170,6 +175,14 @@ main {
   border: 1px solid #e5e7eb;
   border-radius: 12px;
   gap: 12px;
+}
+
+.cart-item-image {
+  width: 90px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 14px;
+  flex-shrink: 0;
 }
 
 .quantity-controls {

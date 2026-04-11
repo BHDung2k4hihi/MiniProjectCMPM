@@ -83,6 +83,7 @@
                 const product = document.createElement('div');
                 product.className = 'cart-item';
                 product.innerHTML = `
+                        <img class="cart-item-image" src="${item.image_url || 'https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=600&q=80'}" alt="${item.name}">
                     <div style="flex: 1;">
                         <strong>${item.name}</strong><br>
                         ${formatMoney(item.price)} đ

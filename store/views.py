@@ -67,7 +67,7 @@ DEFAULT_PRODUCTS = [
     {
         'name': 'Sạc nhanh 65W',
         'price': 350000,
-        'image_url': 'https://images.unsplash.com/photo-1625948515291-69613efd103f?auto=format&fit=crop&w=600&q=80',
+        'image_url': 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=600&q=80',
     },
     {
         'name': 'Cáp USB-C dài 2m',
@@ -93,8 +93,9 @@ DEFAULT_PRODUCTS = [
 
 
 def ensure_products():
-    if Product.objects.count() == 0:
-        for item in DEFAULT_PRODUCTS:
+    existing_names = set(Product.objects.values_list('name', flat=True))
+    for item in DEFAULT_PRODUCTS:
+        if item['name'] not in existing_names:
             Product.objects.create(**item)
 
 
